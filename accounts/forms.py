@@ -63,7 +63,9 @@ class CustomerRegistrationForm(BaseRegistrationForm):
 
 
 class VendorRegistrationForm(BaseRegistrationForm):
-    token = forms.CharField(widget=forms.HiddenInput)
+    invitation_token = forms.UUIDField(
+        widget=forms.HiddenInput()
+    )
 
     business_name = forms.CharField(max_length=150)
     business_description = forms.CharField(

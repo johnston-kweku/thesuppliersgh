@@ -1,8 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
 
+# Virtual environment
 store-env/
-.env\
+venv/
+.venv/
 
+# Environment variables
+.env
+.env.*
+
+# Database
 db.sqlite3
+db.sqlite3-*
+
+# Node
 node_modules/
 
-static
+# Generated static files
+staticfiles/
