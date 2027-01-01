@@ -6,5 +6,5 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('invalid-invite/', views.invalid_invite, name='invalid_invite'),
     path('register/', views.registration_view, name='registration'),
-    path('login/', views.login, name='login')
+    path('login/', views.login_view, name='login')
 ]

@@ -1,5 +1,23 @@
+
 {% extends 'base.html' %}
 
 {% block content %}
-This is customer sign up page
-{% endblock %}
+<section>
+    <h1>Create your account</h1>
+    <p>Join The Suppliers GH and discover products from UCC vendors.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+
+        <button type="submit">Create account</button>
+    </form>
+
+    <p>
+        Already have an account?
+        <a href="{% url 'accounts:login' %}">Log in</a>
+    </p>
+</section>
+{% endblock content %}

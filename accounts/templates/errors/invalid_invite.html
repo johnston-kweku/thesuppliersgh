@@ -1,0 +1,15 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<section>
+    <h1>Invalid invitation</h1>
+
+    <p>
+        This vendor invitation is invalid, expired, or has already been used.
+        Please contact the administrator for a new invitation.
+    </p>
+
+    <a href="{% url 'accounts:home' %}">Return home</a>
+</section>
+{% endblock content %}
