@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate, login as auth_login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.core.exceptions import ValidationError
 
 from .models import User, Invitation
 from .forms import (
@@ -20,12 +21,15 @@ from .services import (
 def home(request):
     return render(request, 'accounts/index.html')
 
-
 def registration_view(request):
     if request.user.is_authenticated:
         return redirect('accounts:home')
 
-    token = request.POST.get('token') if request.method == 'POST' else request.GET.get('token', '')
+    token = (
+        request.POST.get('invitation_token')
+        if request.method == 'POST'
+        else request.GET.get('token', '')
+    )
 
     invitation = None
 
@@ -35,7 +39,12 @@ def registration_view(request):
                 token=token,
                 role=User.Role.VENDOR,
             )
-        except (Invitation.DoesNotExist, ValueError, TypeError):
+        except (
+            Invitation.DoesNotExist,
+            ValidationError,
+            ValueError,
+            TypeError,
+        ):
             return redirect('accounts:invalid_invite')
 
         if not invitation.is_valid():
@@ -67,7 +76,11 @@ def registration_view(request):
             return redirect('accounts:home')
 
     else:
-        initial = {'token': token} if is_vendor_registration else None
+        initial = (
+            {'invitation_token': token}
+            if is_vendor_registration
+            else None
+        )
         form = form_class(initial=initial)
 
     return render(request, template_name, {'form': form})

@@ -70,3 +70,27 @@ class VendorApplication(models.Model):
 
     def __str__(self):
         return f'{self.business_name} - {self.status}'
+
+
+
+
+
+class VendorProfile(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='vendor_profile',
+    )
+    business_name = models.CharField(max_length=150)
+    business_description = models.TextField(blank=True)
+    logo = models.ImageField(
+        upload_to='vendor/logos/',
+        blank=True,
+        null=True,
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'{self.business_name} - Vendor Profile'

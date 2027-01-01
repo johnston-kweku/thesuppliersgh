@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import User, Invitation
+from customer.models import CustomerProfile
 from vendor.models import VendorApplication
 
 
@@ -12,7 +13,7 @@ class InvalidInvitation(Exception):
 
 @transaction.atomic
 def register_customer(cleaned_data):
-    return User.objects.create_user(
+    user = User.objects.create_user(
         email=cleaned_data['email'],
         password=cleaned_data['password1'],
         full_name=cleaned_data['full_name'],
@@ -20,10 +21,14 @@ def register_customer(cleaned_data):
         role=User.Role.CUSTOMER,
     )
 
+    CustomerProfile.objects.create(user=user)
+
+    return user
+
 
 @transaction.atomic
 def register_vendor(cleaned_data):
-    token = cleaned_data['token']
+    token = cleaned_data['invitation_token']
 
     try:
         invitation = Invitation.objects.select_for_update().get(
