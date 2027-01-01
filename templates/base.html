@@ -7,16 +7,16 @@
     <title>Document</title>
     <link rel="stylesheet" href="{% static 'src/css/style.css' %}">
 </head>
-<body class="">
-    <nav>
+<body>
+    <nav class="w-full flex justify-center space-x-1.5">
         {% if request.user.is_authenticated %}
            <form method="POST" action="{% url 'accounts:logout' %}">
                 {% csrf_token %}
-                <button type="submit" class="underline text-blue-400">Logout</button>
+                <button type="submit" class="underline text-blue-400 cursor-pointer">Logout</button>
             </form>
         {% else %}
-            <a href="{% url 'accounts:login' %}" class="underline text-blue-400">Login</a>
-            <a href="{% url 'accounts:registration' %}" class="underline text-blue-400">Sign Up</a>
+            <a href="{% url 'accounts:login' %}" class="underline cursor-pointer text-blue-400">Login</a>
+            <a href="{% url 'accounts:registration' %}" class="underline cursor-pointer text-blue-400">Sign Up</a>
         {% endif %}
     </nav>
     {% block content %}{% endblock content %}
