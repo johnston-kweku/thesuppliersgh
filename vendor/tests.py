@@ -74,12 +74,12 @@ class VendorApprovalServiceTests(TestCase):
         )
 
     def test_rejection_deactivates_existing_vendor_profile(self):
-        approve_vendor_application(
-            self.application,
-            self.administrator,
+        profile = VendorProfile.objects.create(
+            user=self.vendor,
+            business_name='Campus Tech Hub',
+            business_description='Gadgets and electronics.',
+            is_active=True,
         )
-
-        profile = VendorProfile.objects.get(user=self.vendor)
 
         self.assertTrue(profile.is_active)
 
@@ -92,7 +92,7 @@ class VendorApprovalServiceTests(TestCase):
         profile.refresh_from_db()
 
         self.assertFalse(profile.is_active)
-
+        
     def test_rejected_application_can_be_approved_again(self):
         reject_vendor_application(
             self.application,

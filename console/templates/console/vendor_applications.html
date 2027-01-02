@@ -15,6 +15,9 @@
                 <p>Submitted: {{ application.created_at }}</p>
                 <p>Status: {{ application.get_status_display }}</p>
             </article>
+            <a href="{% url 'console:vendor_application_detail' application.pk %}">
+                View application
+            </a>
         {% empty %}
             <p>No pending vendor applications.</p>
         {% endfor %}

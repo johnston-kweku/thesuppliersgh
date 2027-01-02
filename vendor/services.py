@@ -59,8 +59,14 @@ def reject_vendor_application(application, administrator, reason):
         pk=application.pk
     )
 
+    if application.status != VendorApplication.Status.PENDING:
+        raise ValidationError(
+            'Only pending applications can be rejected.'
+        )
+
     if not reason or not reason.strip():
         raise ValidationError('A rejection reason is required.')
+    
 
     application.status = VendorApplication.Status.REJECTED
     application.reviewed_by = administrator

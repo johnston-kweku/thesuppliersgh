@@ -1,0 +1,86 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+    <main>
+        <h1>{{ application.business_name }}</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <section>
+            <h2>Business Information</h2>
+            <p>{{ application.business_name }}</p>
+            <p>
+                {{ application.business_description|default:"No description provided." }}
+            </p>
+        </section>
+
+        <section>
+            <h2>Applicant Information</h2>
+            <p>Name: {{ application.user.full_name }}</p>
+            <p>Email: {{ application.user.email }}</p>
+            <p>Phone: {{ application.user.phone_number }}</p>
+        </section>
+
+        <section>
+            <h2>Application Status</h2>
+            <p>{{ application.get_status_display }}</p>
+
+            {% if application.status == 'REJECTED' %}
+                <p>Rejection reason: {{ application.rejection_reason }}</p>
+            {% endif %}
+
+            {% if application.reviewed_by %}
+                <p>Reviewed by: {{ application.reviewed_by.full_name }}</p>
+                <p>Reviewed at: {{ application.reviewed_at }}</p>
+            {% endif %}
+        </section>
+
+        {% if application.status == 'PENDING' or application.status == 'REJECTED' %}
+            <section>
+                <h2>Approve Application</h2>
+
+                <form
+                    method="POST"
+                    action="{% url 'console:approve_application' application.pk %}"
+                >
+                    {% csrf_token %}
+                    <button type="submit">Approve Vendor</button>
+                </form>
+            </section>
+        {% endif %}
+
+        {% if application.status == 'PENDING' %}
+            <section>
+                <h2>Reject Application</h2>
+
+                <form
+                    method="POST"
+                    action="{% url 'console:reject_application' application.pk %}"
+                >
+                    {% csrf_token %}
+
+                    <label for="rejection_reason">
+                        Reason for rejection
+                    </label>
+
+                    <textarea
+                        name="rejection_reason"
+                        id="rejection_reason"
+                        required
+                    ></textarea>
+
+                    <button type="submit">Reject Application</button>
+                </form>
+            </section>
+        {% endif %}
+
+        <a href="{% url 'console:vendor_applications' %}">
+            Back to applications
+        </a>
+    </main>
+{% endblock content %}
