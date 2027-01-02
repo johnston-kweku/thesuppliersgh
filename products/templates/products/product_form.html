@@ -1,0 +1,20 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+    {% if product %}
+        <h1>Edit Product</h1>
+    {% else %}
+        <h1>Add a Product</h1>
+    {% endif %}
+
+    <h2>{{ catalogue.vendor.business_name }}</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Create Product</button>
+    </form>
+{% endblock %}

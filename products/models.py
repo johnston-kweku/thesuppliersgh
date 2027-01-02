@@ -2,6 +2,21 @@
 from django.db import models
 
 
+
+class Category(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    slug = models.SlugField(max_length=120, unique=True)
+    description = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name_plural = 'Categories' 
+
+
 class Catalogue(models.Model):
     vendor = models.OneToOneField(
         'vendor.VendorProfile',
@@ -22,6 +37,11 @@ class Product(models.Model):
         on_delete=models.CASCADE,
         related_name='products',
     )
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.PROTECT,
+        related_name='products',
+    )
 
     name = models.CharField(max_length=200)
 
@@ -35,6 +55,10 @@ class Product(models.Model):
     image = models.ImageField(
         upload_to='products/',
     )
+
+
+    
+
 
     stock_quantity = models.PositiveIntegerField(default=0)
 
