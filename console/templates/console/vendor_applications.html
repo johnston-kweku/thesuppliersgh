@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <main>
+        <h1>Pending Vendor Applications</h1>
+
+        {% for application in applications %}
+            <article>
+                <h2>{{ application.business_name }}</h2>
+
+                <p>{{ application.business_description }}</p>
+
+                <p>Applicant: {{ application.user.full_name }}</p>
+                <p>Email: {{ application.user.email }}</p>
+                <p>Submitted: {{ application.created_at }}</p>
+                <p>Status: {{ application.get_status_display }}</p>
+            </article>
+        {% empty %}
+            <p>No pending vendor applications.</p>
+        {% endfor %}
+    </main>
+{% endblock content %}
