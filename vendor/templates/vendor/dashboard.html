@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h1>Vendor Dashboard</h1>
+
+    <p>Welcome, {{ request.user.full_name }}.</p>
+
+    <p>
+        Business:
+        {{ request.user.vendor_profile.business_name }}
+    </p>
+{% endblock content %}

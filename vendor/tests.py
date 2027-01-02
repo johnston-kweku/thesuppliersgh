@@ -1,12 +1,22 @@
-from django.test import TestCase
 
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
+from django.test import RequestFactory, TestCase
+
+from django.urls import reverse
 from accounts.models import User
+from vendor.decorators import approved_and_active_vendor_required
 from vendor.models import VendorApplication, VendorProfile
+
 from vendor.services import (
     approve_vendor_application,
     reject_vendor_application,
 )
 
+
+@approved_and_active_vendor_required
+def protected_vendor_view(request):
+    return HttpResponse('Vendor access granted.')
 
 class VendorApprovalServiceTests(TestCase):
 
@@ -92,7 +102,7 @@ class VendorApprovalServiceTests(TestCase):
         profile.refresh_from_db()
 
         self.assertFalse(profile.is_active)
-        
+
     def test_rejected_application_can_be_approved_again(self):
         reject_vendor_application(
             self.application,
@@ -136,3 +146,162 @@ class VendorApprovalServiceTests(TestCase):
             VendorProfile.objects.filter(user=self.vendor).count(),
             1,
         )
+
+
+
+
+
+class ApprovedAndActiveVendorRequiredTests(TestCase):
+
+    def setUp(self):
+        self.factory = RequestFactory()
+
+        self.vendor = User.objects.create_user(
+            email='vendor@example.com',
+            password='testpassword123',
+            full_name='Test Vendor',
+            phone_number='0240000000',
+            role=User.Role.VENDOR,
+        )
+
+        self.application = VendorApplication.objects.create(
+            user=self.vendor,
+            business_name='Test Business',
+            business_description='A test business.',
+        )
+
+        self.profile = VendorProfile.objects.create(
+            user=self.vendor,
+            business_name='Test Business',
+            business_description='A test business.',
+        )
+
+    def get_response(self, user):
+        request = self.factory.get('/vendor/dashboard/')
+        request.user = user
+
+        return protected_vendor_view(request)
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        from django.contrib.auth.models import AnonymousUser
+
+        response = self.get_response(AnonymousUser())
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response.url,
+            '/login/',
+        )
+
+    def test_customer_cannot_access_vendor_view(self):
+        customer = User.objects.create_user(
+            email='customer@example.com',
+            password='testpassword123',
+            full_name='Test Customer',
+            phone_number='0240000001',
+            role=User.Role.CUSTOMER,
+        )
+
+        with self.assertRaises(PermissionDenied):
+            self.get_response(customer)
+
+    def test_pending_vendor_cannot_access_vendor_view(self):
+        with self.assertRaises(PermissionDenied):
+            self.get_response(self.vendor)
+
+    def test_rejected_vendor_cannot_access_vendor_view(self):
+        self.application.status = VendorApplication.Status.REJECTED
+        self.application.save()
+
+        with self.assertRaises(PermissionDenied):
+            self.get_response(self.vendor)
+
+    def test_approved_vendor_without_profile_cannot_access(self):
+        self.application.status = VendorApplication.Status.APPROVED
+        self.application.save()
+
+        self.profile.delete()
+
+        with self.assertRaises(PermissionDenied):
+            self.get_response(self.vendor)
+
+    def test_approved_but_inactive_vendor_cannot_access(self):
+        self.application.status = VendorApplication.Status.APPROVED
+        self.application.save()
+
+        self.profile.is_active = False
+        self.profile.save()
+
+        with self.assertRaises(PermissionDenied):
+            self.get_response(self.vendor)
+
+    def test_approved_and_active_vendor_can_access(self):
+        self.application.status = VendorApplication.Status.APPROVED
+        self.application.save()
+
+        self.profile.is_active = True
+        self.profile.save()
+
+        response = self.get_response(self.vendor)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.content,
+            b'Vendor access granted.',
+        )
+
+
+
+
+
+
+
+class VendorDashboardAccessTests(TestCase):
+
+    def setUp(self):
+        self.vendor = User.objects.create_user(
+            email='vendor@example.com',
+            password='testpassword123',
+            full_name='Test Vendor',
+            phone_number='0240000000',
+            role=User.Role.VENDOR,
+        )
+
+        self.application = VendorApplication.objects.create(
+            user=self.vendor,
+            business_name='Test Business',
+        )
+
+        self.profile = VendorProfile.objects.create(
+            user=self.vendor,
+            business_name='Test Business',
+        )
+
+        self.url = reverse('vendor:dashboard')
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        response = self.client.get(self.url)
+
+        self.assertRedirects(
+            response,
+            reverse('accounts:login'),
+            fetch_redirect_response=False,
+        )
+
+    def test_pending_vendor_is_denied(self):
+        self.client.force_login(self.vendor)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_approved_and_active_vendor_can_access(self):
+        self.application.status = VendorApplication.Status.APPROVED
+        self.application.save()
+
+        self.client.force_login(self.vendor)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'vendor/dashboard.html')

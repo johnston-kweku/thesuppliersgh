@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'console',
     'vendor',
     'customer',
+    'products'
 ]
 
 MIDDLEWARE = [
