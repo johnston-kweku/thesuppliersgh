@@ -3,12 +3,46 @@ from vendor.decorators import approved_and_active_vendor_required
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.shortcuts import get_object_or_404
+from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
 from .forms import ProductUpdateForm
 from .models import Product
 from .forms import ProductCreateForm
 from .services import get_vendor_catalogue
+from .forms import ProductFilterForm, ProductCreateForm, ProductUpdateForm
+from .services import get_vendor_catalogue, get_public_products
 
+
+
+
+
+
+def public_catalogue(request):
+    filter_form = ProductFilterForm(request.GET)
+
+    if filter_form.is_valid():
+        products = get_public_products(
+            filter_form.cleaned_data
+        )
+    else:
+        products = get_public_products()
+
+    paginator = Paginator(products, 20)
+
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        'filter_form': filter_form,
+        'page_obj': page_obj,
+        'products': page_obj.object_list,
+    }
+
+    return render(
+        request,
+        'products/public_catalogue.html',
+        context,
+    )
 
 @approved_and_active_vendor_required
 def product_list(request):
